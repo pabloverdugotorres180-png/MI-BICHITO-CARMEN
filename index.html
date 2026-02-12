@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Decisión Importante ❤️</title>
+
+<style>
+/* Estilos base y fondo */
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(-45deg,#ff2e75,#ff4e8a,#ff9ecf,#ff0055);
+    background-size: 400% 400%;
+    animation: fondo 10s ease infinite;
+}
+
+@keyframes fondo {
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    text-align: center;
+    color: white;
+    padding: 20px;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 10;
+}
+
+h1 { font-size: 1.6rem; margin: 10px 0; }
+p { font-size: 1.1rem; margin: 5px 0; }
+
+/* Botones */
+button {
+    padding: 15px 30px;
+    font-size: 20px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    margin: 15px;
+    transition: 0.3s;
+    touch-action: manipulation;
+}
+
+#yesBtn { background: #ff0055; color: white; box-shadow: 0 0 20px rgba(0,0,0,0.3); z-index: 100; }
+#noBtn { background: #222; color: white; z-index: 100; }
+
+/* Contenedor de fotos en HORIZONTAL */
+.fotos-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.fotos-container img {
+    width: 30%; 
+    max-width: 150px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+    object-fit: cover;
+}
+
+#final {
+    display: none;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.heart { position: absolute; pointer-events: none; z-index: 1; }
+
+@keyframes subir {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(-100vh); opacity: 0; }
+}
+
+@media (max-width: 600px) {
+    h1 { font-size: 1.3rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="main">
+    <h1 id="pregunta">¿Quieres ser mi San Valentín? ❤️</h1>
+    <div>
+        <button id="yesBtn">SÍ ❤️</button>
+        <button id="noBtn">NO 💔</button>
+    </div>
+</div>
+
+<div class="container" id="final" style="display:none;">
+    <h1>💌 SÁBADO A LAS 14:00 TE ESPERO NENA</h1>
+    <p>✨ VÍSTETE ELEGANTE QUE NOS VAMOS A COMER UN BOGABANTE JEJE</p>
+    <h1>TE AMO BICHITO ❤️</h1>
+    
+    <div class="fotos-container">
+        <img src="https://lh3.googleusercontent.com/u/0/d/1rZPlgLAgKIOHnMRXNcZiHjbEUxhFfvtM" alt="Foto 2">
+        <img src="https://lh3.googleusercontent.com/u/0/d/1K9xhW_gubIl-iHD-rIpeC4Uz9aJ3S9xz" alt="Foto 1">
+        <img src="https://lh3.googleusercontent.com/u/0/d/1T59wmRwIfUXzEkJ0ST2UtH26SNEJzMon" alt="Foto 3">
+    </div>
+</div>
+
+<audio id="music" loop preload="auto">
+    <source src="https://docs.google.com/uc?export=open&id=1D8QexaAkwLyymwaTwpt5hat6vrqJ_Zch" type="audio/mpeg">
+</audio>
+
+<script>
+let yes = document.getElementById("yesBtn");
+let no = document.getElementById("noBtn");
+let main = document.getElementById("main");
+let final = document.getElementById("final");
+let pregunta = document.getElementById("pregunta");
+let music = document.getElementById("music");
+
+let scale = 1;
+let vecesNo = 0;
+let frases = ["¿Seguro? 🥺", "Eso duele...", "Te estás equivocando...", "Pulsa SÍ 😌"];
+
+no.addEventListener("click", () => {
+    vecesNo++;
+    scale += 0.3;
+    yes.style.transform = `scale(${scale})`;
+    let x = Math.random() * (window.innerWidth - 100);
+    let y = Math.random() * (window.innerHeight - 50);
+    no.style.position = "fixed";
+    no.style.left = x + "px";
+    no.style.top = y + "px";
+    pregunta.innerText = frases[Math.min(vecesNo-1, frases.length-1)];
+    if(vecesNo >= 5) no.style.display = "none";
+});
+
+// Forzar la carga del audio al interactuar
+yes.addEventListener("click", () => {
+    main.style.display = "none";
+    final.style.display = "flex";
+    
+    // Método para móviles: cargar y reproducir tras el clic
+    music.load(); 
+    let playPromise = music.play();
+
+    if (playPromise !== undefined) {
+        playPromise.then(_ => {
+            console.log("Reproduciendo...");
+        }).catch(error => {
+            console.log("Error de audio. Reintentando...");
+            // Intento secundario si el primero falla
+            music.muted = true;
+            music.play();
+            music.muted = false;
+        });
+    }
+    
+    lluviaCorazones();
+});
+
+function lluviaCorazones() {
+    setInterval(() => {
+        let heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerHTML = "❤️";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.top = "100vh";
+        heart.style.fontSize = (Math.random() * 15 + 15) + "px";
+        heart.style.animation = `subir ${Math.random() * 2 + 3}s linear forwards`;
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 4000);
+    }, 250);
+}
+</script>
+</body>
+</html>
